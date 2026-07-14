@@ -44,6 +44,10 @@ generated datasets show up without restarting the server.
 Also one resource template, `zaia://{dataset}/schema`, returning the full
 table/column listing for a dataset as JSON.
 
+For a full walkthrough — why each tool exists, example prompts, and
+Claude Desktop configuration — see
+[`../docs/client-setup.md`](../docs/client-setup.md).
+
 All access is strictly read-only: the sqlite connection itself is opened in
 `mode=ro`, so writes fail at the DB layer even if `query`'s SQL-prefix check
 were somehow bypassed.
