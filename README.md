@@ -72,6 +72,25 @@ does this:
 Start `zaia serve` first, then restart Claude Desktop to pick up the config.
 See [`../docs/client-setup.md`](../docs/client-setup.md) for details.
 
+## MCP Inspector
+
+[MCP Inspector](https://github.com/modelcontextprotocol/inspector) is the
+official dev tool for poking at an MCP server directly, with no LLM client
+in the loop. Since zaia already speaks Streamable HTTP, Inspector connects
+straight to it — no `mcp-remote` bridge needed (that bridge only exists
+because Claude Desktop can't do HTTP transport itself).
+
+Start zaia first:
+
+```bash
+cd zaia
+zaia serve --data-dir ../zeus/output --host 127.0.0.1 --port 8000
+```
+
+Then, in another terminal, launch Inspector against it. See
+[`../docs/client-setup.md`](../docs/client-setup.md) (Step 4) for the full
+walkthrough (interactive UI + scriptable CLI mode with examples).
+
 ## Layout
 
 ```
