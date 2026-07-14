@@ -109,6 +109,7 @@ def run_query(con: sqlite3.Connection, sql: str, limit: int = 200) -> list[dict]
     stripped = sql.strip()
     first_word = stripped.split(None, 1)[0].lower() if stripped else ""
     if first_word not in _READ_ONLY_PREFIXES:
+        '''Guardrail: Only SELECT/WITH statements are allowed to prevent data loss/manipulation'''
         raise ValueError(f"Only SELECT/WITH statements are allowed (got {first_word or '<empty>'!r})")
     limit = max(1, min(limit, 5000))
     rows = con.execute(stripped).fetchmany(limit)
