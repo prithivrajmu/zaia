@@ -2,7 +2,7 @@ import sqlite3
 
 import pytest
 
-from zaia import data
+from maia import data
 
 
 @pytest.fixture

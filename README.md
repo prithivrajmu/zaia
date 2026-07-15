@@ -1,32 +1,33 @@
-# Zaia
+# Maia
 
 Build 2 of the Hermes stack: the **MCP server**.
 
 Exposes the sqlite datasets produced by [zeus](../zeus) as MCP tools/resources,
 so an MCP client (e.g. Claude Desktop) can explore and query them. Transport
-is **Streamable HTTP** (the current MCP spec transport — SSE-only servers are
-deprecated as of the 2025-03-26 revision).
+is Streamable HTTP.
 
 ## Install
 
+Requires [uv](https://docs.astral.sh/uv/).
+
 ```bash
-cd zaia
-pip install -e .
+cd maia
+uv sync
 ```
 
 ## Usage
 
-Generate data with zeus first (see [`../zeus`](../zeus)), then point zaia at
+Generate data with zeus first (see [`../zeus`](../zeus)), then point maia at
 its output directory:
 
 ```bash
-cd zeus && zeus generate patient_history -n 500 --seed 42 -f sqlite
-cd zeus && zeus generate pharma_sales -n 20000 --seed 42 -f sqlite
+cd zeus && uv run zeus generate patient_history -n 500 --seed 42 -f sqlite
+cd zeus && uv run zeus generate pharma_sales -n 20000 --seed 42 -f sqlite
 
-cd zaia && zaia serve --data-dir ../zeus/output --host 127.0.0.1 --port 8000
+cd maia && uv run maia serve --data-dir ../zeus/output --host 127.0.0.1 --port 8000
 ```
 
-`--data-dir` defaults to `$ZAIA_DATA_DIR` or `./output`. It scans
+`--data-dir` defaults to `$MAIA_DATA_DIR` or `./output`. It scans
 `<data_dir>/<use_case>/<use_case>.db` — each subdirectory with a `.db` file
 becomes a queryable "dataset" — and re-scans on every call, so newly
 generated datasets show up without restarting the server.
@@ -41,11 +42,10 @@ generated datasets show up without restarting the server.
 | `get_table(dataset, table, limit=100, offset=0)` | Paginated raw rows, no SQL needed |
 | `query(dataset, sql, limit=200)` | Arbitrary read-only SQL (`SELECT`/`WITH` only) |
 
-Also one resource template, `zaia://{dataset}/schema`, returning the full
+Also one resource template, `maia://{dataset}/schema`, returning the full
 table/column listing for a dataset as JSON.
 
-For a full walkthrough — why each tool exists, example prompts, and
-Claude Desktop configuration — see
+For example prompts and Claude Desktop configuration, see
 [`../docs/client-setup.md`](../docs/client-setup.md).
 
 All access is strictly read-only: the sqlite connection itself is opened in
@@ -61,7 +61,7 @@ does this:
 ```json
 {
   "mcpServers": {
-    "zaia": {
+    "maia": {
       "command": "npx",
       "args": ["-y", "mcp-remote", "http://127.0.0.1:8000/mcp"]
     }
@@ -69,22 +69,20 @@ does this:
 }
 ```
 
-Start `zaia serve` first, then restart Claude Desktop to pick up the config.
+Start `maia serve` first, then restart Claude Desktop to pick up the config.
 See [`../docs/client-setup.md`](../docs/client-setup.md) for details.
 
 ## MCP Inspector
 
-[MCP Inspector](https://github.com/modelcontextprotocol/inspector) is the
-official dev tool for poking at an MCP server directly, with no LLM client
-in the loop. Since zaia already speaks Streamable HTTP, Inspector connects
-straight to it — no `mcp-remote` bridge needed (that bridge only exists
-because Claude Desktop can't do HTTP transport itself).
+[MCP Inspector](https://github.com/modelcontextprotocol/inspector) connects
+directly to an MCP server over Streamable HTTP, with no client or bridge in
+between.
 
-Start zaia first:
+Start maia first:
 
 ```bash
-cd zaia
-zaia serve --data-dir ../zeus/output --host 127.0.0.1 --port 8000
+cd maia
+uv run maia serve --data-dir ../zeus/output --host 127.0.0.1 --port 8000
 ```
 
 Then, in another terminal, launch Inspector against it. See
@@ -94,12 +92,12 @@ walkthrough (interactive UI + scriptable CLI mode with examples).
 ## Layout
 
 ```
-zaia/
+maia/
 ├── pyproject.toml
-├── src/zaia/
+├── src/maia/
 │   ├── data.py      # dataset discovery + read-only sqlite access (no MCP dependency)
 │   ├── server.py    # FastMCP instance: tools + resource
-│   └── cli.py       # typer CLI: `zaia serve`
+│   └── cli.py       # typer CLI: `maia serve`
 └── tests/
     └── test_data.py
 ```

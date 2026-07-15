@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "zaia"
+name = "maia"
 version = "0.1.0"
 description = "MCP server exposing zeus-generated datasets to an MCP client"
 readme = "README.md"
@@ -15,7 +15,12 @@ dependencies = [
 ]
 
 [project.scripts]
-zaia = "zaia.cli:app"
+maia = "maia.cli:app"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/zaia"]
+packages = ["src/maia"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+]
